@@ -102,6 +102,20 @@ test('una desactivación a mano muy anterior a la caducidad prevista es una baja
   assert.equal(futura.baja, false);
 });
 
+test('consolidarAccesos: con el mismo fin manda la compra más reciente (renovación apilada)', () => {
+  const r = consolidarAccesos([
+    { email: 'a@x.com', cursoKey: 'directo', familia: 'directo', fechaFin: '2027-06-16', fechaCompra: '2025-12-16', compraId: 'vieja' },
+    { email: 'a@x.com', cursoKey: 'directo', familia: 'directo', fechaFin: '2027-06-16', fechaCompra: '2026-11-30', compraId: 'nueva', esRenovacion: true },
+  ]);
+  assert.equal(r.length, 1);
+  assert.equal(r[0].compraId, 'nueva');
+  const inverso = consolidarAccesos([
+    { email: 'a@x.com', cursoKey: 'directo', familia: 'directo', fechaFin: '2027-06-16', fechaCompra: '2026-11-30', compraId: 'nueva', esRenovacion: true },
+    { email: 'a@x.com', cursoKey: 'directo', familia: 'directo', fechaFin: '2027-06-16', fechaCompra: '2025-12-16', compraId: 'vieja' },
+  ]);
+  assert.equal(inverso[0].compraId, 'nueva');
+});
+
 test('consolidarAccesos: un acceso vigente gana a una baja', () => {
   const r = consolidarAccesos([
     { email: 'a@x.com', cursoKey: 'directo-express', familia: 'directo', fechaFin: '2026-08-10', baja: true },
